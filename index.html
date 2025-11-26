@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<title>Chatbot Simples com Voz</title>
+<title>Chatbot com Voz e Texto</title>
 <style>
     body {
         font-family: Arial;
@@ -18,7 +18,6 @@
         margin: auto;
         text-align: center;
     }
-   
     button {
         margin-top: 10px;
         padding: 10px;
@@ -30,66 +29,55 @@
         border-radius: 8px;
         font-size: 16px;
     }
+    #respostaTexto {
+        margin-top: 15px;
+        padding: 10px;
+        background: #f5f5f5;
+        border-radius: 8px;
+        min-height: 40px;
+    }
 </style>
 </head>
 <body>
 
 <div class="chatbox">
-    <h2> Chatbot por Voz</h2>
+    <h2>Chatbot por Voz</h2>
     <button onclick="ouvir()">Falar Agora</button>
+    <div id="respostaTexto"></div>
 </div>
 
 <script>
-// PERGUNTA ÚNICA QUE O BOT ENTENDE
-const pergunta = "como você está";
+const pergunta = ["como você está", "o que você tem feito","tá animado para as férias", "você gosta de música"];
+const resposta =[ "Estou ótimo! Obrigado por perguntar.", "Tenho trabalhado em alguns projetos interessantes.", "Sim, estou muito animado para as férias!", "Adoro música!"];
 
-// RESPOSTA ÚNICA DO BOT
-const resposta = "Estou ótimo! Obrigado por perguntar.";
-
-// FALAR EM VOZ
-// Função que faz o navegador "falar"
 function falar(texto) {
-    // Cria um objeto com o texto que será falado
+    // Faz o navegador falar o texto
     const discurso = new SpeechSynthesisUtterance(texto);
-
-    // Define o idioma da voz (português do Brasil)
     discurso.lang = "pt-BR";
-
-    // Define a velocidade da fala (1 = normal)
-    discurso.rate = 1;
-
-    // Faz o navegador falar o texto informado
+    discurso.rate = 2;
     window.speechSynthesis.speak(discurso);
+     // Mostra a resposta na tela
+    document.getElementById("respostaTexto").innerText = texto;
 }
 
-// Função que escuta o que o usuário fala pelo microfone
 function ouvir() {
-    // Cria o reconhecedor de voz (apenas funciona no Chrome)
     const reconhecer = new webkitSpeechRecognition();
-
-    // Define o idioma que será reconhecido
     reconhecer.lang = "pt-BR";
-
-    // Inicia a captura de voz
     reconhecer.start();
 
-    // Quando o usuário terminar de falar, esse evento é ativado
     reconhecer.onresult = function(event) {
-
-        // Pega o texto que o usuário falou e transforma em minúsculas
         const textoFalado = event.results[0][0].transcript.toLowerCase();
 
-        // Verifica se o texto que o usuário falou contém a pergunta esperada
-        if (textoFalado.includes(pergunta)) {
-            // Se sim, fala a resposta
-            falar(resposta);
-        } else {
-            // Se não, responde que não entendeu
-            falar("Desculpe, eu só entendo a pergunta: Como você está?");
+        for (let i = 0; i < pergunta.length; i++) {
+            if (textoFalado.includes(pergunta[i])) {
+                falar(resposta[i]);
+                return;
+            }
         }
+
+        falar("Desculpe, eu não entendi.");
     };
 }
-
 </script>
 </body>
 </html>
